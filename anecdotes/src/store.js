@@ -20,6 +20,7 @@ const asObject = anecdote => ({
 
 const useAnecdoteStore = create((set) => ({
   anecdotes: anecdotesAtStart.map(asObject),
+  filter: null,
   actions: {
     vote: id => set(
       state => ({
@@ -30,9 +31,18 @@ const useAnecdoteStore = create((set) => ({
     ),
     add: anec => set(
       state => ({ anecdotes: state.anecdotes.concat(asObject(anec)) })
-    )
+    ),
+    setFilter: value => set(() => ({ filter: value }))
   },
 }))
 
-export const useAnecdotes = () => useAnecdoteStore((state) => state.anecdotes)
+export const useAnecdotes = () => {
+  const anecdotes = useAnecdoteStore((state) => state.anecdotes)
+  const filter = useAnecdoteStore((state) => state.filter)
+
+  if (filter === null) return anecdotes
+
+  return anecdotes.filter(an => an.content.toLowerCase().includes(filter.toLowerCase()))
+}
+
 export const useAnecdoteActions = () => useAnecdoteStore((state) => state.actions)
